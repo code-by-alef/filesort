@@ -4,10 +4,10 @@ VSVersionInfo(
     flags=0x0, OS=0x40004, fileType=0x1, subtype=0x0, date=(0, 0)),
   kids=[
     StringFileInfo([StringTable('040904B0', [
-      StringStruct('FileDescription', 'FolderFlow File Organizer'),
+      StringStruct('FileDescription', 'FileSort File Organizer'),
       StringStruct('FileVersion', '1.0.0'),
-      StringStruct('InternalName', 'FolderFlow'),
-      StringStruct('OriginalFilename', 'FolderFlow.exe'),
-      StringStruct('ProductName', 'FolderFlow'),
+      StringStruct('InternalName', 'FileSort'),
+      StringStruct('OriginalFilename', 'FileSort.exe'),
+      StringStruct('ProductName', 'FileSort'),
       StringStruct('ProductVersion', '1.0.0')])]),
     VarFileInfo([VarStruct('Translation', [1033, 1200])])])

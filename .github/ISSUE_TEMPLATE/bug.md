@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Report a reproducible problem with FolderFlow
+about: Report a reproducible problem with FileSort
 ---
 
 ## Version and operating system

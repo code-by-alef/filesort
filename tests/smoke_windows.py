@@ -25,7 +25,7 @@ def main():
         digest = hashlib.sha256(artifact.read()).hexdigest()
     assert executable.with_suffix(".exe.sha256").read_text().split()[0] == digest
 
-    with tempfile.TemporaryDirectory(prefix="FolderFlow test ") as temp:
+    with tempfile.TemporaryDirectory(prefix="FileSort test ") as temp:
         root = Path(temp)
         folder = root / "pasta de revisão"
         images = folder / "Images"
@@ -36,7 +36,7 @@ def main():
         occupied.write_bytes(b"existing content")
         suggested = images / "revisão final_1.JPG"
 
-        assert run(executable, ["--version"], root).strip() == "FolderFlow 1.0.0"
+        assert run(executable, ["--version"], root).strip() == "FileSort 1.0.0"
         preview = run(executable, [folder], root)
         assert "Images/revisão final_1.JPG" in preview
         assert source.is_file() and not suggested.exists()

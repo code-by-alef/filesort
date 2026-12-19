@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Describe a use case or improvement for FolderFlow
+about: Describe a use case or improvement for FileSort
 ---
 
 ## Use case

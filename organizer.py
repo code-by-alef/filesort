@@ -176,7 +176,7 @@ def print_preview(plan: Plan) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(prog="FolderFlow", description="Preview and organize files.")
+    parser = argparse.ArgumentParser(prog="FileSort", description="Preview and organize files.")
     parser.add_argument("--version", action="version", version=f"%(prog)s {VERSION}")
     parser.add_argument("folder", type=Path, help="Folder containing the files to preview")
     parser.add_argument("--apply", action="store_true", help="Request organization after preview")

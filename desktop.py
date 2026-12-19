@@ -12,22 +12,22 @@ POLICY_LABELS = {
 }
 
 
-class FolderFlowWindow:
+class FileSortWindow:
     def __init__(self, root: tk.Tk):
         self.root = root
         self.plan = None
         self.folder = tk.StringVar(root)
         self.policy = tk.StringVar(root, next(iter(POLICY_LABELS)))
         self.status = tk.StringVar(root, "Select a folder to preview its files.")
-        root.title("FolderFlow")
+        root.title("FileSort")
         root.geometry("820x520")
         root.minsize(640, 400)
-        icon = Path(__file__).with_name("assets") / "FolderFlow.ico"
+        icon = Path(__file__).with_name("assets") / "FileSort.ico"
         if icon.is_file():
             root.iconbitmap(default=str(icon))
 
         style = ttk.Style(root)
-        style.configure("FolderFlow.Treeview", rowheight=29)
+        style.configure("FileSort.Treeview", rowheight=29)
         body = ttk.Frame(root, padding=20)
         body.pack(fill="both", expand=True)
         body.columnconfigure(0, weight=1)
@@ -35,7 +35,7 @@ class FolderFlowWindow:
 
         title = ttk.Frame(body)
         title.grid(row=0, sticky="ew", pady=(0, 18))
-        ttk.Label(title, text="FolderFlow", font=("Segoe UI", 21, "bold")).pack(side="left")
+        ttk.Label(title, text="FileSort", font=("Segoe UI", 21, "bold")).pack(side="left")
         ttk.Label(title, text=f"v{VERSION}").pack(side="right")
 
         ttk.Label(body, text="Folder").grid(row=1, sticky="w")
@@ -54,7 +54,7 @@ class FolderFlowWindow:
         table_frame.rowconfigure(0, weight=1)
         self.table = ttk.Treeview(
             table_frame, columns=("source", "destination", "status"),
-            show="headings", style="FolderFlow.Treeview",
+            show="headings", style="FileSort.Treeview",
         )
         self.table.grid(sticky="nsew")
         scroll = ttk.Scrollbar(table_frame, orient="vertical", command=self.table.yview)
@@ -101,7 +101,7 @@ class FolderFlowWindow:
             self.plan = make_plan(Path(self.folder.get()))
         except OSError as error:
             self.status.set("Unable to preview this folder.")
-            messagebox.showerror("FolderFlow", str(error), parent=self.root)
+            messagebox.showerror("FileSort", str(error), parent=self.root)
             return
         conflicts = 0
         for entry in self.plan.entries:
@@ -149,6 +149,6 @@ class FolderFlowWindow:
 
 def main() -> int:
     root = tk.Tk()
-    FolderFlowWindow(root)
+    FileSortWindow(root)
     root.mainloop()
     return 0

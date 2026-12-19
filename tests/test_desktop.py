@@ -9,15 +9,15 @@ from unittest.mock import patch
 class DesktopTests(unittest.TestCase):
     def setUp(self):
         import tkinter as tk
-        from desktop import FolderFlowWindow
+        from desktop import FileSortWindow
 
-        temp = tempfile.TemporaryDirectory(prefix="FolderFlow desktop ")
+        temp = tempfile.TemporaryDirectory(prefix="FileSort desktop ")
         self.addCleanup(temp.cleanup)
         self.folder = Path(temp.name)
         self.root = tk.Tk()
         self.root.withdraw()
         self.addCleanup(self.root.destroy)
-        self.window = FolderFlowWindow(self.root)
+        self.window = FileSortWindow(self.root)
 
     def test_browse_preview_cancel_and_confirm(self):
         source = self.folder / "foto.JPG"

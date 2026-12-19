@@ -11,5 +11,5 @@
 
 ### Changed
 
-- Renamed the application FolderFlow and kept preview as the default behavior.
+- Renamed the application FileSort and kept preview as the default behavior.
 - Removed replacement from the conflict options. Existing destinations are preserved.

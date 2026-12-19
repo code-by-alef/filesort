@@ -40,12 +40,12 @@ jobs:
       - run: >-
           python -m pip install --only-binary=:all: -r requirements-build.txt
       - run: ./scripts/build.ps1 -Python python
-      - run: python -B tests/smoke_windows.py dist/FolderFlow.exe
+      - run: python -B tests/smoke_windows.py dist/FileSort.exe
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: FolderFlow-windows-x64
+          name: FileSort-windows-x64
           path: |
-            dist/FolderFlow.exe
-            dist/FolderFlow.exe.sha256
-            dist/FolderFlow-notices.zip
+            dist/FileSort.exe
+            dist/FileSort.exe.sha256
+            dist/FileSort-notices.zip
           if-no-files-found: error
