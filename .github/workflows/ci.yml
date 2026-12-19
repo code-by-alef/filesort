@@ -37,7 +37,8 @@ jobs:
         with:
           python-version: '3.13'
           architecture: x64
-      - run: python -m pip install --only-binary=:all: -r requirements-build.txt
+      - run: >-
+          python -m pip install --only-binary=:all: -r requirements-build.txt
       - run: ./scripts/build.ps1 -Python python
       - run: python -B tests/smoke_windows.py dist/FolderFlow.exe
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
