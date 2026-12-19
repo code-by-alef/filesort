@@ -61,6 +61,14 @@ def is_link(info: os.stat_result) -> bool:
     return stat.S_ISLNK(info.st_mode) or bool(attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT)
 
 
+def entry_identity(path: Path, info: os.stat_result) -> tuple[int, int]:
+    if os.name == "nt":
+        from windows_files import read_identity
+
+        return read_identity(path, directory=stat.S_ISDIR(info.st_mode))
+    return info.st_dev, info.st_ino
+
+
 def suggest_name(destination: Path, reserved: set[Path]) -> Path:
     number = 1
     while True:
@@ -77,6 +85,7 @@ def make_plan(folder: Path) -> Plan:
     root = inspect(folder)
     if root is None or is_link(root) or not stat.S_ISDIR(root.st_mode):
         raise NotADirectoryError(f"expected an existing folder that is not a link: {folder}")
+    root_identity = entry_identity(folder, root)
 
     planned = []
     for source in sorted(folder.iterdir(), key=lambda path: (path.name.casefold(), path.name)):
@@ -85,8 +94,16 @@ def make_plan(folder: Path) -> Plan:
             continue
         category = EXTENSION_CATEGORIES.get(source.suffix.lower(), "Other")
         destination = folder / category / source.name
-        blocked = "source is a link or reparse point" if is_link(info) else None
-        planned.append(Entry(source, destination, (info.st_dev, info.st_ino), blocked=blocked))
+        identity = (0, 0)
+        blocked = None
+        if is_link(info):
+            blocked = "source is a link or reparse point"
+        else:
+            try:
+                identity = entry_identity(source, info)
+            except OSError as error:
+                blocked = f"source unavailable ({error})"
+        planned.append(Entry(source, destination, identity, blocked=blocked))
 
     reserved = {entry.destination for entry in planned if not entry.blocked}
     entries = []
@@ -106,7 +123,7 @@ def make_plan(folder: Path) -> Plan:
             reserved.add(suggested)
             entry = Entry(entry.source, destination, entry.identity, suggested=suggested)
         entries.append(entry)
-    return Plan(folder, (root.st_dev, root.st_ino), tuple(entries))
+    return Plan(folder, root_identity, tuple(entries))
 
 
 def execute(plan: Plan, conflicts: str, *, confirmed: bool) -> Result:

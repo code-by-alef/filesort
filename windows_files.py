@@ -8,6 +8,8 @@ from stat import FILE_ATTRIBUTE_DIRECTORY, FILE_ATTRIBUTE_REPARSE_POINT
 FILE_READ_ATTRIBUTES = 0x80
 DELETE = 0x10000
 FILE_SHARE_READ = 1
+FILE_SHARE_WRITE = 2
+FILE_SHARE_DELETE = 4
 OPEN_EXISTING = 3
 FILE_FLAG_OPEN_REPARSE_POINT = 0x00200000
 FILE_FLAG_BACKUP_SEMANTICS = 0x02000000
@@ -59,11 +61,16 @@ kernel.SetFileInformationByHandle.restype = wintypes.BOOL
 
 
 @contextmanager
-def open_entry(path: Path, *, directory: bool):
-    """Hold an entry open without sharing write or delete access."""
-    access = FILE_READ_ATTRIBUTES if directory else FILE_READ_ATTRIBUTES | DELETE
+def open_entry(path: Path, *, directory: bool, locked: bool = True):
+    """Open the entry itself and optionally exclude write and delete access."""
+    access = FILE_READ_ATTRIBUTES
+    share = FILE_SHARE_READ
+    if locked and not directory:
+        access |= DELETE
+    if not locked:
+        share |= FILE_SHARE_WRITE | FILE_SHARE_DELETE
     handle = kernel.CreateFileW(
-        str(path), access, FILE_SHARE_READ, None, OPEN_EXISTING,
+        str(path), access, share, None, OPEN_EXISTING,
         FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_BACKUP_SEMANTICS, None,
     )
     if handle == INVALID_HANDLE:
@@ -77,9 +84,17 @@ def open_entry(path: Path, *, directory: bool):
         if bool(info.attributes & FILE_ATTRIBUTE_DIRECTORY) != directory:
             raise OSError(f"entry type changed ({path.name})")
         identity = (info.volume, (info.index_high << 32) | info.index_low)
+        if not identity[1]:
+            raise OSError(f"file system did not return a stable identity ({path.name})")
         yield handle, identity
     finally:
         kernel.CloseHandle(handle)
+
+
+def read_identity(path: Path, *, directory: bool) -> tuple[int, int]:
+    # Use the same Windows identifier format at preview time and at move time.
+    with open_entry(path, directory=directory, locked=False) as (_, identity):
+        return identity
 
 
 def rename_entry(source_handle, destination: Path) -> None:

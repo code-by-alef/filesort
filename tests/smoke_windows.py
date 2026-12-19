@@ -9,11 +9,14 @@ from pathlib import Path
 
 
 def run(executable, arguments, cwd, answer=None):
-    return subprocess.run(
+    result = subprocess.run(
         [executable, *arguments], cwd=cwd, input=answer, capture_output=True,
         text=True, encoding="utf-8", env={**os.environ, "PYTHONUTF8": "1", "PATH": ""},
-        timeout=60, check=True,
-    ).stdout
+        timeout=60,
+    )
+    if result.returncode != 0:
+        raise AssertionError(f"Exit code {result.returncode}\n{result.stdout}\n{result.stderr}")
+    return result.stdout
 
 
 def main():
